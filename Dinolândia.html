@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinolândia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre e infantil na interface, sério e realista nos animais
+   IDEA: um álbum de figurinhas de museu: cada dino retratado como numa ilustração científica
+   PICTURE: paisagem pré-histórica com relevo, vulcão e plantas antigas, dino com anatomia, sombreado e textura de pele
+   COLOUR and TYPE: verde-selva dominante, amarelo-sol de apoio, laranja de destaque; Baloo 2
+   LAYOUT: seletor de figurinhas no topo, cartão grande com imagem, GIF e história */
+:root{color-scheme:light dark;
+--bg:light-dark(#2e8f55,#0f2a1c);--card:light-dark(#fffdf3,#1b3326);--ink:light-dark(#20321f,#f3f7e8);--soft:light-dark(#5b6b52,#b9c9ae);
+--sun:light-dark(#ffd23f,#f5e7a8);--acc:#ff7a2f;--chip:light-dark(#e9f3dc,#24402f);
+--s1:light-dark(#a9cfe0,#141f40);--s2:light-dark(#f2e6c8,#3a3f62);--m1:light-dark(#9db0a8,#2a3550);--m2:light-dark(#6f8b62,#22402c);
+--volc:light-dark(#6e5a50,#2e2633);--g1:light-dark(#8f7d55,#4a3d28);--g2:light-dark(#6a5a3a,#2f2618);--sunc:light-dark(#fff4c2,#e8e6d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient>
+<linearGradient id="bone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1e8d2"/><stop offset="1" stop-color="#b9a582"/></linearGradient>
+<linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f5d9a"/><stop offset=".55" stop-color="#e9875a"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
+<linearGradient id="grD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e5238"/><stop offset="1" stop-color="#3e2c1c"/></linearGradient>
+<filter id="dof"><feGaussianBlur stdDeviation="2.2"/></filter>
+<filter id="haze"><feGaussianBlur stdDeviation=".7"/></filter>
+<filter id="skin" x="-5%" y="-5%" width="110%" height="110%">
+<feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b"/>
+<feDiffuseLighting in="b" surfaceScale="6" lighting-color="#fff" result="vol"><feDistantLight azimuth="235" elevation="42"/></feDiffuseLighting>
+<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="t"/>
+<feDiffuseLighting in="t" surfaceScale="1.4" lighting-color="#fff" result="tex"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+<feComposite in="vol" in2="tex" operator="arithmetic" k1="1.35" k2="0" k3="0" k4="0" result="l"/>
+<feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.3" k2="0" k3="0" k4="0" result="c"/>
+<feComposite in="c" in2="SourceAlpha" operator="in"/>
+</filter>
+</defs></svg>
+
+<style>
+header{padding:22px max(5vw,16px) 8px;color:#fff;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(36px,6vw,52px);line-height:1.05;font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+header p{margin:0;font-size:18px;opacity:.95;flex:1 1 220px}
+.egg{width:54px;height:66px;flex:none}
+</style>
+<header>
+  <svg class="egg" viewBox="0 0 54 66" aria-hidden="true"><ellipse cx="27" cy="38" rx="24" ry="27" fill="#fff6dd"/><circle cx="18" cy="30" r="5" fill="#7fcf6a"/><circle cx="34" cy="46" r="7" fill="#7fcf6a"/><circle cx="33" cy="22" r="3.5" fill="#7fcf6a"/><path d="M5 34l8-6 7 7 7-8 7 8 7-7 9 6" fill="none" stroke="#c98f4e" stroke-width="3" stroke-linejoin="round"/></svg>
+  <h1>Dinolândia</h1>
+  <p>20 animais pré-históricos! Escolha um, dê estrelinhas e ouça a história dele.</p>
+</header>
+
+<style>
+.pick{padding:6px max(5vw,16px) 14px}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tab{border:0;border-radius:999px;padding:8px 18px;min-height:44px;background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+.tab[aria-pressed=true]{background:var(--sun);color:#3b2a00}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.chip{flex:none;scroll-snap-align:start;width:136px;border:0;border-radius:24px;background:var(--chip);padding:8px 8px 6px;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .2s;text-align:center}
+.chip svg{width:100%;height:76px;display:block}
+.chip b{display:block;font-size:15px;line-height:1.2;font-weight:700}
+.chip small{color:var(--acc);font-size:14px;letter-spacing:1px}
+.chip[aria-current=true]{background:var(--sun);color:#3b2a00;transform:translateY(-4px)}
+.chip:hover{transform:translateY(-4px)}
+.empty{color:#fff;padding:18px 4px;font-size:18px}
+</style>
+<nav class="pick" aria-label="Escolher dinossauro">
+  <div class="tabs">
+    <button class="tab" id="tAll" aria-pressed="true">Todos</button>
+    <button class="tab" id="tFav" aria-pressed="false">★ Meus favoritos</button>
+  </div>
+  <div class="row" id="row"></div>
+</nav>
+
+<style>
+main{padding:0 max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:34px;padding:clamp(16px,3vw,30px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.16)}
+.pic{position:relative;align-self:start}
+.scene{width:100%;aspect-ratio:8/5;display:block;border-radius:26px;background:var(--s1)}
+.below{display:flex;align-items:center;gap:16px;margin-top:18px}.below p{margin:0;font-weight:700;font-size:18px;color:var(--soft)}
+.gif{position:relative;flex:none;width:clamp(150px,45%,240px);background:var(--card);border-radius:20px;padding:6px;box-shadow:0 6px 0 rgba(0,0,0,.18);transform:rotate(-2deg)}
+.gif svg{width:100%;display:block;border-radius:14px;aspect-ratio:8/5}
+.gif span{position:absolute;top:-10px;left:-8px;background:var(--acc);color:#fff;font-weight:800;font-size:14px;padding:0 10px;border-radius:999px}
+.cap{margin:12px 0 8px;font-weight:700;font-size:17px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gal button{border:3px solid transparent;border-radius:14px;padding:0;background:var(--chip);overflow:hidden;min-height:44px}
+.gal button[aria-pressed=true]{border-color:var(--acc)}
+.gal svg{display:block;width:100%;aspect-ratio:8/5}
+.info h2{margin:4px 0 2px;font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+.say{color:var(--soft);font-size:16px;margin:0 0 6px}
+.stars{display:flex;gap:2px;margin:4px 0 12px}
+.star{border:0;background:none;width:48px;height:48px;padding:2px;transition:transform .15s}
+.star svg{width:100%;height:100%}
+.star:hover{transform:scale(1.15)}
+.star.on path{fill:#ffc61a;stroke:#e09a00}
+.star path{fill:transparent;stroke:var(--soft);stroke-width:2.5;stroke-linejoin:round}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.4) rotate(12deg)}}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.fact{background:var(--chip);border-radius:18px;padding:8px 12px;line-height:1.25}
+.fact small{display:block;color:var(--soft);font-size:14px}
+.fact b{font-size:16px}
+.story{font-size:18px;margin:0 0 16px}
+.story .now{background:var(--sun);color:#3b2a00;border-radius:6px}
+.listen{border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;font-size:20px;padding:10px 26px 10px 14px;min-height:56px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 5px 0 #c4501a}
+.listen:active{transform:translateY(3px);box-shadow:0 2px 0 #c4501a}
+.listen svg{width:34px;height:34px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0;min-height:1em}
+.nav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nav button{border:0;border-radius:999px;background:var(--chip);min-height:48px;padding:0 18px;font-weight:700}
+@media(max-width:780px){.card{grid-template-columns:minmax(0,1fr)}.gif{right:6px}.info{margin-top:8px}}
+@media(max-width:400px){.facts{grid-template-columns:minmax(0,1fr)}}
+/* animações */
+.la,.lb,.hd,.wg,.bd{transform-box:fill-box}
+.la,.lb{transform-origin:50% 0}
+.mov .la{animation:sw var(--sp,.7s) ease-in-out infinite alternate}
+.mov .lb{animation:sw var(--sp,.7s) ease-in-out infinite alternate-reverse}
+@keyframes sw{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
+.mov .hd{transform-origin:0 100%;animation:nod 1.4s ease-in-out infinite alternate}
+@keyframes nod{to{transform:rotate(-4deg)}}
+.mov .bd{animation:bob var(--sp,.7s) ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.6px)}}
+.mov .wg{transform-origin:50% 100%;animation:flap .6s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.45)}}
+.run{animation:run 1.4s linear infinite}
+@keyframes run{to{transform:translateX(-60px)}}
+.cloud{animation:cl 9s linear infinite}
+@keyframes cl{from{transform:translateX(250px)}to{transform:translateX(-90px)}}
+.smoke{animation:sm 3.5s ease-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sm{from{opacity:.8;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-26px) scale(1.6)}}
+</style>
+<main>
+  <article class="card" id="card" aria-live="polite">
+    <div class="pic">
+      <svg class="scene" id="scene" viewBox="0 0 240 150" role="img"></svg>
+      <div class="below"><div class="gif"><span>GIF</span><svg id="gif" viewBox="0 0 240 150" aria-hidden="true"></svg></div><p id="gifcap"></p></div>
+    </div>
+    <div class="info">
+      <h2 id="name"></h2>
+      <p class="say" id="say"></p>
+      <div class="stars" id="stars" role="group" aria-label="Dar estrelas"></div>
+      <div class="facts" id="facts"></div>
+      <p class="story" id="story"></p>
+      <button class="listen" id="listen"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#fff"/><path id="ico" d="M13 10l12 7-12 7z" fill="#ff7a2f"/></svg><span id="lbl">Ouvir a história</span></button>
+      <p class="note" id="note"></p>
+      <div class="nav"><button id="prev">← Anterior</button><button id="next">Próximo →</button><button id="goPuz">Quebra-cabeça ↓</button></div>
+    </div>
+  </article>
+  <style>
+  .puz{margin-top:26px;display:block}
+  .puz h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800}
+  .puz .ptxt{margin:2px 0 16px;color:var(--soft);font-size:18px}
+  .pz{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);align-items:center}
+  .board{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:hidden;background:var(--chip);transition:box-shadow .4s}
+  .board.ok{box-shadow:0 0 0 6px var(--sun)}
+  .slot{position:relative;aspect-ratio:8/5;outline:2px dashed rgba(0,0,0,.18);outline-offset:-1px}
+  .slot:has(.in){outline:0}
+  .slot .ghost{display:block;width:100%;height:100%;opacity:.16;filter:grayscale(1)}
+  .tray{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .cell{aspect-ratio:8/5;border-radius:12px;background:rgba(0,0,0,.05)}
+  .piece{display:block;width:100%;border:0;padding:0;background:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.22);transform:rotate(var(--r));cursor:pointer}
+  .piece:hover{filter:brightness(1.06)}
+  .piece svg{display:block;width:100%;aspect-ratio:8/5}
+  .piece.in{position:absolute;inset:0;border-radius:0;box-shadow:none;cursor:default}
+  .done{margin-top:18px;background:var(--sun);color:#3b2a00;border-radius:22px;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:800;font-size:22px;animation:yay .5s}
+  .done[hidden]{display:none}
+  .done button{border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;min-height:48px;padding:0 22px;box-shadow:0 4px 0 #c4501a}
+  @keyframes yay{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+  .conf{position:fixed;top:-10px;width:10px;height:14px;border-radius:2px;pointer-events:none;animation:fall 1.8s ease-in forwards;z-index:9}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+  @media(max-width:700px){.pz{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <section class="card puz" id="puz" aria-labelledby="ph">
+    <h2 id="ph">Quebra-cabeça</h2>
+    <p class="ptxt" id="ptxt"></p>
+    <div class="pz"><div class="board" id="board"></div><div class="tray" id="tray" role="group" aria-label="Peças"></div></div>
+    <div class="done" id="done" hidden><span id="dtxt"></span><button id="again">Jogar de novo</button></div>
+  </section>
+</main>
+
+<script>
+{
+/* ---------- utilidades de desenho ---------- */
+const OL=' stroke="rgba(25,18,8,.45)" stroke-width=".8" stroke-linejoin="round"';
+const shade=(h,a)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(a<0?v*(1+a):v+(255-v)*a));return `rgb(${c.join(',')})`};
+const eye=(x,y,r=2.4)=>`<circle cx="${x}" cy="${y}" r="${r+.9}" fill="rgba(20,12,4,.55)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#d49a2e"/><ellipse cx="${x}" cy="${y}" rx="${r*.32}" ry="${r*.85}" fill="#120c06"/><circle cx="${x+r*.4}" cy="${y-r*.45}" r="${r*.28}" fill="#fff"/>`;
+const teeth=(x1,y1,x2,y2,n,h=2.6)=>{let d='';const P=t=>[x1+(x2-x1)*t,y1+(y2-y1)*t];for(let i=0;i<n;i++){const a=P(i/n),b=P((i+.5)/n),c=P((i+1)/n);d+=`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${(b[1]+h).toFixed(1)}L${c[0].toFixed(1)} ${c[1].toFixed(1)}Z`}return `<path d="${d}" fill="#eee3c8"/>`};
+const legT=(x,y,k,cls,f,sx=1,claw=false)=>`<g transform="translate(${x} ${y}) scale(${(k*sx).toFixed(3)} ${k})"><g class="${cls}"><path d="M-11 -2C-14 12 -8 24 -2 28L-8 42L-4 51L14 52L14 49L4 47L2 42L8 28C14 20 13 6 10 -2Z" fill="${f}"${OL}/><path d="M6 49.5l3 .5M10 50l3 .6" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>${claw?'<path d="M0 47q-5-5 1-9" stroke="#2b2116" stroke-width="2" fill="none" stroke-linecap="round"/>':''}</g></g>`;
+const legQ=(x,y,kx,ky,cls,f)=>`<g transform="translate(${x} ${y}) scale(${kx} ${ky.toFixed(3)})"><g class="${cls}"><path d="M-13 -4C-16 8 -12 18 -8 26L-8 33L-10 41Q-10 44 -7 44L9 44Q11 44 10 41L8 33L9 26C14 16 15 6 12 -4Z" fill="${f}"${OL}/><path d="M-6 44q0-2 1.5-3M-1 44q0-2.4 1.5-3.4M4 44q0-2 1.5-3" stroke="#e8dcc0" stroke-width="1.1" fill="none"/></g></g>`;
+const kq=y=>(136-y)/44;
+const stripes=d=>`<path d="${d}" stroke="rgba(30,20,10,.26)" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
+const TB='M8 74C40 64 70 52 100 50C125 48 140 50 152 56C162 60 168 56 174 50L182 64C176 76 160 92 136 96C118 100 100 96 88 92C70 86 40 80 8 76Z';
+
+/* Terópode genérico (bípede carnívoro) */
+const thero=(D,o)=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;
+return `${legT(o.hx-8,o.hy,o.k*.96,'lb',F)}<g class="bd">${o.back||''}<path d="${o.body||TB}" fill="${P}"${OL}/>${stripes(o.st||'M50 62q3 8 1 14M64 57q3 9 1 17M78 53q3 10 1 20M120 51q3 12 1 24M134 53q3 10 1 22')}
+${o.arm}<g class="hd">${o.head}</g></g>${legT(o.hx,o.hy+1,o.k,'la',P,o.sx||1,o.claw)}`};
+const arm=(D,d,w=4.5)=>`<path d="${d}" stroke="${shade(D.b,-.1)}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+
+/* Quadrúpede genérico */
+const quad=(D,o)=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;
+const kb=o.kx*.8,kf=o.fkx*.8,hm=`<path d="M${o.bx-13*kb} ${o.by+4}C${o.bx-16*kb} ${o.by-14} ${o.bx+14*kb} ${o.by-20} ${o.bx+13*kb} ${o.by+4}Z" fill="${P}" stroke="rgba(25,18,8,.28)" stroke-width=".7"/><path d="M${o.fx-11*kf} ${o.fy+4}C${o.fx-12*kf} ${o.fy-12} ${o.fx+12*kf} ${o.fy-14} ${o.fx+11*kf} ${o.fy+4}Z" fill="${P}" stroke="rgba(25,18,8,.22)" stroke-width=".7"/>`;
+return `${legQ(o.bx-9,o.by,kb*.95,kq(o.by),'la',F)}${legQ(o.fx-9,o.fy,kf*.95,kq(o.fy),'lb',F)}<g class="bd">${o.back||''}<path d="${o.body}" fill="${P}"${OL}/>${o.top||''}<g class="hd">${o.head}</g></g>${legQ(o.bx,o.by,kb,kq(o.by),'lb',P)}${legQ(o.fx,o.fy,kf,kq(o.fy),'la',P)}`};
+
+const DRAW={
+rex:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return thero(D,{hx:102,hy:68,k:1.3,arm:arm(D,'M150 82C155 86 158 90 157 95',4),
+ head:`<path d="M186 60L224 53C223 60 212 66 198 67C190 67 185 64 186 60Z" fill="${F}"${OL}/><path d="M166 52C168 40 178 33 196 33C210 33 222 38 226 46L226 52L206 57L188 62C178 64 168 60 166 52Z" fill="${P}"${OL}/>${teeth(191,61,224,53.5,10)}<path d="M183 38q8-5 15 0" stroke="rgba(0,0,0,.4)" stroke-width="2" fill="none"/>${eye(191,42)}<ellipse cx="220" cy="42" rx="2" ry="1.2" fill="rgba(0,0,0,.55)"/>`})},
+allo:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return thero(D,{hx:100,hy:71,k:1.25,arm:arm(D,'M148 80C156 88 162 92 170 96',5)+'<path d="M169 95l5 4M170 94l6 1M167 97l3 5" stroke="#2b2116" stroke-width="1.4" stroke-linecap="round"/>',
+ head:`<path d="M184 58L222 52C220 58 210 62 198 63C190 63 184 62 184 58Z" fill="${F}"${OL}/><path d="M166 52C166 42 176 35 194 35C208 35 220 40 226 47L224 52L204 56L186 61C176 62 168 58 166 52Z" fill="${P}"${OL}/>${teeth(188,60.5,222,52.5,9)}<path d="M181 37l5-8 5 7Z" fill="url(#a-${D.id})"${OL}/>${eye(190,44)}<ellipse cx="218" cy="44" rx="2" ry="1.1" fill="rgba(0,0,0,.55)"/>`})},
+spi:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return thero(D,{hx:100,hy:81,k:1.05,arm:arm(D,'M148 82C154 90 158 94 164 98',4.5)+'<path d="M163 97l4 4M164 96l5 2" stroke="#2b2116" stroke-width="1.3"/>',
+ back:`<path d="M70 58C76 30 92 8 116 4C136 2 152 18 156 44L152 58C130 50 100 50 70 58Z" fill="url(#a-${D.id})"${OL}/><path d="M82 53L90 22M96 51L104 10M110 50L116 6M124 50L128 6M138 52L140 16M149 55L150 32" stroke="rgba(0,0,0,.22)" stroke-width="1.6"/>`,
+ head:`<path d="M186 58L231 55C228 59 216 61 200 62C192 62 187 61 186 58Z" fill="${F}"${OL}/><path d="M164 50C166 42 176 37 190 38L232 49C236 51 236 55 232 55L206 56L186 60C174 60 166 56 164 50Z" fill="${P}"${OL}/>${teeth(190,59,231,55,13,2.2)}<path d="M183 39C188 32 196 33 200 40Z" fill="url(#a-${D.id})"${OL}/>${eye(186,44,2.2)}`})},
+irr:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return thero(D,{hx:100,hy:76,k:1.15,arm:arm(D,'M148 82C154 90 158 94 164 98',4.5)+'<path d="M163 97l4 4M164 96l5 2" stroke="#2b2116" stroke-width="1.3"/>',
+ back:`<path d="M86 54C102 40 128 38 148 54Z" fill="url(#a-${D.id})"${OL}/>`,
+ head:`<path d="M186 58L223 55C220 59 210 61 198 62C191 62 187 61 186 58Z" fill="${F}"${OL}/><path d="M164 50C166 42 176 37 192 38L224 48C228 50 228 54 224 55L204 56L186 60C174 60 166 56 164 50Z" fill="${P}"${OL}/>${teeth(190,59,223,55,10,2.2)}<path d="M190 40C198 33 210 36 216 45L196 42Z" fill="url(#a-${D.id})"${OL}/>${eye(183,44,2.2)}`})},
+pachy:D=>{const P=`url(#g-${D.id})`;return thero(D,{hx:100,hy:79,k:1.1,body:'M8 78C40 70 70 62 96 60C116 58 130 62 140 68C146 62 150 56 156 52L164 56C162 64 158 72 152 80C142 92 124 98 106 98C90 98 74 92 64 88C44 84 26 82 8 82Z',
+ st:'M40 72q3 6 1 10M56 67q3 8 1 14M72 63q3 9 1 18M118 61q3 10 1 22',arm:arm(D,'M140 84C145 88 148 91 148 96',3.5),
+ head:`<path d="M150 50C150 36 162 28 176 30C186 32 192 40 192 48L198 56C198 60 194 62 190 62L170 64C160 64 152 60 150 52Z" fill="${P}"${OL}/><path d="M153 46C155 34 165 28 176 30C186 32 192 40 191 48C178 43 165 43 153 46Z" fill="url(#bone)"${OL}/><circle cx="152" cy="51" r="1.8" fill="url(#bone)"/><circle cx="155" cy="55.5" r="1.8" fill="url(#bone)"/><circle cx="159" cy="58" r="1.6" fill="url(#bone)"/><path d="M180 60l16-3" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>${eye(177,52,2.2)}`})},
+vel:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`,dk=shade(D.b,-.25);return `${legT(97,86,.92,'lb',F,.75,true)}<g class="bd"><path d="M6 66C40 60 70 58 96 58C116 58 128 60 136 62C142 58 146 50 150 44L158 48C154 58 150 68 144 76C134 86 118 90 104 88C92 86 70 76 6 70Z" fill="${P}"${OL}/>
+<path d="M4 68C16 63 32 62 46 62C32 64 18 66 4 68ZM4 68C16 74 32 76 46 74C32 72 18 70 4 68Z" fill="${dk}" opacity=".8"/>${stripes('M70 62q2 6 0 12M84 60q2 7 0 14M98 60q2 8 0 16')}
+<path d="M124 72C132 80 138 86 146 92L136 96C128 90 122 82 120 76Z" fill="${F}"${OL}/><path d="M128 82l-4 6M134 87l-4 6M140 91l-3 5" stroke="${dk}" stroke-width="1.6" stroke-linecap="round"/>
+<g class="hd"><path d="M144 46C148 37 160 34 172 38L194 46C197 48 195 51 191 51L170 52C158 54 148 52 144 46Z" fill="${P}"${OL}/><path d="M160 50L192 49" stroke="rgba(0,0,0,.45)" stroke-width=".8"/>${teeth(166,50.6,190,49.6,7,1.6)}<path d="M146 44C140 40 138 46 142 48C140 52 144 54 148 52Z" fill="${dk}" opacity=".85"/>${eye(160,42,2.1)}</g></g>${legT(104,87,.94,'la',P,.75,true)}`},
+tri:D=>{const P=`url(#g-${D.id})`;return quad(D,{bx:84,by:92,kx:1.4,fx:148,fy:96,fkx:1.25,
+ body:'M30 90C50 80 70 64 100 60C130 56 150 62 160 72L166 92C160 104 140 112 110 112C84 112 62 104 50 98C42 96 34 94 30 92Z',
+ top:stripes('M80 66q3 12 1 26M98 62q3 14 1 30M116 60q3 14 1 30M134 62q3 12 1 26'),
+ head:`<path d="M150 70C150 50 162 34 178 32C188 36 192 50 190 66C184 80 168 86 156 84Z" fill="url(#a-${D.id})"${OL}/><path d="M150 70C150 50 162 34 178 32C188 36 192 50 190 66" fill="none" stroke="#efe5cc" stroke-width="2.4" stroke-dasharray="2 3.5"/>
+ <path d="M164 70C176 62 196 64 210 74L222 84C224 88 220 92 214 92L204 96C190 100 174 96 166 88Z" fill="${P}"${OL}/><path d="M214 80L229 88L216 95Z" fill="#3b3024"/>
+ <path d="M180 64C190 50 200 40 214 30C204 44 196 56 186 68Z" fill="url(#bone)" opacity=".75"${OL}/><path d="M184 66C196 52 210 40 226 30C214 44 202 58 190 70Z" fill="url(#bone)"${OL}/><path d="M211 75L217 62L220 77Z" fill="url(#bone)"${OL}/>${eye(195,75,2.2)}`})},
+bra:D=>{const P=`url(#g-${D.id})`;return quad(D,{bx:80,by:100,kx:1.3,fx:146,fy:92,fkx:1.3,
+ body:'M20 112C40 100 60 88 80 82C100 76 120 74 140 78C150 70 156 50 166 30C170 22 176 16 182 14L194 18C192 22 190 24 186 26C180 40 172 64 164 92C160 104 148 110 130 112C110 114 90 112 70 108C50 108 34 110 20 114Z',
+ top:stripes('M70 88q3 10 1 18M90 82q3 12 1 24M110 79q3 12 1 26M128 80q3 12 1 24'),
+ head:`<path d="M180 12C184 4 196 4 200 9C206 7 213 10 214 15C214 19 208 21 200 21L186 23C179 23 176 18 180 12Z" fill="${P}"${OL}/><path d="M184 8C188 2 196 2 200 8" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/><path d="M196 19.5l17-3" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>${eye(194,13,1.9)}`})},
+ste:D=>{const P=`url(#g-${D.id})`,A=`url(#a-${D.id})`;const pl=[[34,96,8],[48,86,11],[62,77,14],[77,70,17],[92,65,19],[107,62,19],[122,64,17],[136,69,14],[149,77,10]];
+ return quad(D,{bx:92,by:100,kx:1.35,fx:156,fy:106,fkx:1.15,
+ back:pl.map(([x,y,h])=>`<path d="M${x+1} ${y+6}L${x+5} ${y-h*.8}Q${x+8} ${y-h*.8-3} ${x+11} ${y-h*.8+2}L${x+14} ${y+6}Z" fill="url(#a2-${D.id})"${OL}/>`).join('')+pl.map(([x,y,h])=>`<path d="M${x-7} ${y+6}L${x-3} ${y-h}Q${x+1} ${y-h-3} ${x+5} ${y-h+2}L${x+8} ${y+6}Z" fill="${A}"${OL}/>`).join(''),
+ body:'M14 104C40 92 60 76 90 66C110 60 130 64 146 76C156 84 164 92 172 98L182 102C186 108 182 112 174 112L164 112C150 116 120 118 96 114C70 112 40 108 14 108Z',
+ top:stripes('M70 80q3 10 1 20M92 72q3 14 1 30M114 70q3 14 1 30M134 76q3 12 1 24')+'<path d="M24 102L6 84L30 98ZM32 99L20 78L37 95ZM18 106L2 100L22 104Z" fill="url(#bone)"'+OL+'/>',
+ head:`<path d="M168 98C176 92 190 94 198 100C200 104 196 108 188 108L174 110Z" fill="${P}"${OL}/><path d="M186 106l11-3" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>${eye(184,99,1.8)}`})},
+ank:D=>{const P=`url(#g-${D.id})`,A=`url(#a-${D.id})`;const os=[];for(let r=0;r<4;r++)for(let x=74+r%2*6;x<=170;x+=12){const y=76+r*9,top=70+((x-120)/58)**2*34;if(y>top+3)os.push(`<ellipse cx="${x}" cy="${y}" rx="4.4" ry="3" fill="${A}"/>`)}
+ return quad(D,{bx:96,by:110,kx:1.3,fx:160,fy:110,fkx:1.15,
+ back:`<path d="M70 100C50 98 30 98 18 100L18 107C30 107 50 109 72 111Z" fill="${P}"${OL}/><ellipse cx="13" cy="103.5" rx="10" ry="8" fill="${A}"${OL}/>`,
+ body:'M60 104C64 82 90 70 120 70C150 70 172 82 178 100C180 110 170 116 150 118L90 118C70 118 58 112 60 104Z',
+ top:os.join('')+[72,86,100,114,128,142,156].map(x=>`<path d="M${x-4} 113L${x-1} 121L${x+4} 113Z" fill="url(#bone)"${OL}/>`).join(''),
+ head:`<path d="M172 92C180 86 196 88 204 96C206 104 200 110 190 110L176 110Z" fill="${P}"${OL}/><path d="M182 89l6-7 2 8Z" fill="url(#bone)"${OL}/><path d="M197 103l8 4-8 2Z" fill="url(#bone)"${OL}/>${eye(189,97,1.9)}`})},
+par:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return `${legQ(144,88,.5,kq(88),'la',F)}${legT(92,82,1.0,'lb',F)}<g class="bd"><path d="M10 92C40 80 70 64 100 60C124 56 140 62 152 70C160 62 166 52 172 46L182 50C178 60 172 72 168 82C162 96 146 104 124 106C104 108 88 104 76 98C56 92 32 94 10 96Z" fill="${P}"${OL}/>${stripes('M54 76q3 8 1 14M70 70q3 10 1 18M86 64q3 12 1 22M118 60q3 14 1 26M136 64q3 12 1 22')}
+<g class="hd"><path d="M178 40C168 30 150 20 128 16C126 18 128 22 132 22C152 26 168 36 176 46Z" fill="url(#a-${D.id})"${OL}/><path d="M170 44C176 38 190 38 198 42L212 50C214 54 210 58 204 56L190 54C180 56 172 54 168 48Z" fill="${P}"${OL}/><path d="M200 53l12-2" stroke="rgba(0,0,0,.45)" stroke-width=".8"/>${eye(185,45,2.1)}</g></g>${legQ(152,88,.52,kq(88),'lb',P)}${legT(100,83,1.02,'la',P)}`},
+pte:D=>{const P=`url(#g-${D.id})`,A=`url(#a-${D.id})`;return `<ellipse cx="120" cy="134" rx="40" ry="3.5" fill="#000" opacity=".14"/><g class="bd"><g class="wg"><path d="M116 72C98 52 62 30 18 24C46 42 70 64 98 82Z" fill="${A}" opacity=".95"${OL}/><path d="M116 72C98 52 62 30 18 24" fill="none" stroke="${shade(D.b,-.3)}" stroke-width="2.2"/></g>
+<g class="wg"><path d="M124 72C142 56 172 38 222 26C196 46 168 70 132 84Z" fill="${A}"${OL}/><path d="M124 72C142 56 172 38 222 26" fill="none" stroke="${shade(D.b,-.3)}" stroke-width="2.2"/></g>
+<path d="M96 76C104 68 120 66 132 70C136 72 136 76 132 79C120 83 104 83 96 79Z" fill="${P}"${OL}/><path d="M104 82l-3 6M112 83l-1 6" stroke="${shade(D.b,-.2)}" stroke-width="1.6" stroke-linecap="round"/>
+<g class="hd"><path d="M140 66L106 50L146 62Z" fill="url(#a2-${D.id})"${OL}/><path d="M130 70C136 64 144 62 150 64L198 75L150 77C142 79 136 77 132 74Z" fill="${P}"${OL}/><path d="M152 75.5L196 75" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>${eye(146,68,2)}</g></g>`},dip:D=>{const P=`url(#g-${D.id})`;return quad(D,{bx:86,by:98,kx:1.25,fx:150,fy:96,fkx:1.1,
+ body:'M2 98C30 92 60 82 86 78C104 74 124 74 140 80C156 72 176 60 200 50C204 48 208 48 210 50L212 57C200 61 182 72 166 88C160 100 146 108 126 110C104 112 86 108 72 100C50 99 26 100 2 100Z',
+ top:stripes('M70 86q3 8 1 14M90 80q3 12 1 24M110 77q3 12 1 26M128 79q3 12 1 24'),
+ head:`<path d="M206 49C212 44 222 44 229 48C231 52 228 57 221 57L208 58Z" fill="${P}"${OL}/><path d="M214 55.5l14-1" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>${eye(216,49.5,1.6)}`})},
+maxa:D=>{const P=`url(#g-${D.id})`,A=`url(#a-${D.id})`;return quad(D,{bx:84,by:100,kx:1.35,fx:148,fy:96,fkx:1.3,
+ body:'M22 112C40 100 62 86 84 80C104 74 124 72 142 78C152 66 164 48 178 34C182 30 186 28 190 28L200 32C198 36 194 38 190 40C180 52 172 68 166 92C160 104 148 112 128 114C108 116 90 112 72 108C52 108 36 110 22 114Z',
+ top:[[84,84],[98,80],[112,78],[126,80],[92,92],[106,88],[120,88],[134,90]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="2.6" fill="${A}" opacity=".8"/>`).join('')+stripes('M60 96q3 8 1 14M150 86q2 8 0 14'),
+ head:`<path d="M188 26C194 19 206 19 212 25C215 30 211 34 204 34L192 36C186 36 184 30 188 26Z" fill="${P}"${OL}/><path d="M200 33l12-2" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>${eye(200,26.5,1.8)}`})},
+carno:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`,A=`url(#a-${D.id})`;return thero(D,{hx:100,hy:74,k:1.2,arm:arm(D,'M150 82q3 3 3 6',3.5),
+ st:'M50 62q3 8 1 14M70 56q3 10 1 20M90 52q3 12 1 22M118 51q3 12 1 24M138 54q3 10 1 20',
+ back:'',head:`<path d="M184 58L212 54C210 59 202 62 194 63C188 63 184 61 184 58Z" fill="${F}"${OL}/><path d="M168 52C167 41 176 35 190 35C202 35 212 40 216 48L214 54L198 58L184 61C174 61 168 57 168 52Z" fill="${P}"${OL}/>${teeth(188,59.6,213,54.4,7)}<path d="M178 38L170 27L188 35Z" fill="${A}"${OL}/><path d="M186 37L181 27L194 36Z" fill="${A}" opacity=".7"${OL}/>${eye(186,44,2.2)}`})
+ +[[64,70],[78,66],[92,64],[106,62],[120,62],[72,78],[86,76],[100,74],[114,74]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="rgba(0,0,0,.25)"/>`).join('')},
+dilo:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`,A=`url(#a-${D.id})`;return thero(D,{hx:100,hy:76,k:1.15,arm:arm(D,'M148 82C153 88 157 92 162 96',4)+'<path d="M161 95l4 4M162 94l5 2" stroke="#2b2116" stroke-width="1.3"/>',
+ head:`<path d="M186 58L219 55C216 59 206 61 196 62C190 62 187 61 186 58Z" fill="${F}"${OL}/><path d="M166 52C168 44 176 39 190 40L220 48C224 50 224 54 220 55L200 56L186 60C176 60 168 57 166 52Z" fill="${P}"${OL}/>${teeth(190,59,219,55,9,2.2)}
+ <path d="M174 43C176 27 194 20 212 44L206 46C198 32 186 30 180 44Z" fill="${A}" opacity=".75"${OL}/><path d="M178 43C180 25 198 20 214 46L208 47C200 33 190 31 184 44Z" fill="${A}"${OL}/>${eye(184,47,2.1)}`})},
+stau:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return thero(D,{hx:100,hy:84,k:1.0,sx:.85,arm:arm(D,'M146 80C152 86 156 90 160 94',3.2)+'<path d="M159 93l3 3M160 92l4 1" stroke="#2b2116" stroke-width="1.1"/>',
+ body:'M4 72C40 66 70 58 100 58C124 56 140 58 150 62C158 58 164 52 170 48L178 56C172 66 162 78 146 88C130 96 112 96 98 92C76 86 40 78 4 76Z',
+ st:'M50 66q2 6 0 10M70 62q2 8 0 14M90 60q2 8 0 16M120 60q2 8 0 18',
+ head:`<path d="M184 58L210 54C208 58 200 60 194 61C188 61 184 60 184 58Z" fill="${F}"${OL}/><path d="M166 52C168 44 176 40 188 41L212 48C215 50 214 54 210 54L196 56L184 59C176 59 168 56 166 52Z" fill="${P}"${OL}/>${teeth(188,58.4,211,54.2,7,1.8)}${eye(184,46,2)}`})},
+gal:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return `${legT(98,84,1.0,'lb',F,.7)}<g class="bd"><path d="M20 66C50 60 76 56 100 56C116 56 126 60 132 64C138 56 144 44 150 32L158 34C154 46 150 60 146 72C138 84 122 88 106 86C86 84 60 74 20 70Z" fill="${P}"${OL}/>${stripes('M60 62q2 6 0 10M80 60q2 7 0 14M100 60q2 8 0 16')}${arm(D,'M128 76C132 82 134 86 134 90',3)}
+<g class="hd"><path d="M146 30C150 23 160 23 166 27L183 34C183 37 179 38 175 38L160 38C152 38 146 36 146 30Z" fill="${P}"${OL}/><path d="M166 34L182 35" stroke="rgba(0,0,0,.45)" stroke-width=".7"/>${eye(156,29,2)}</g></g>${legT(105,85,1.0,'la',P,.7)}`},
+ovi:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`,dk=shade(D.b,-.25);return `${legT(98,88,.9,'lb',F,.75)}<g class="bd"><path d="M30 70C50 62 74 60 96 60C114 60 126 62 134 64C140 58 142 50 146 44L154 48C152 58 150 68 144 76C134 86 118 90 104 88C88 86 60 78 30 74Z" fill="${P}"${OL}/>
+<path d="M30 72C40 66 54 64 64 64C52 66 42 70 30 72ZM30 72C40 78 54 80 64 77C52 75 42 74 30 72Z" fill="${dk}" opacity=".85"/>
+<path d="M120 70C130 78 138 86 146 94L134 96C126 88 120 80 118 74Z" fill="${F}"${OL}/><path d="M126 80l-4 6M132 86l-4 6M138 92l-3 4" stroke="${dk}" stroke-width="1.5" stroke-linecap="round"/>
+<g class="hd"><path d="M150 32C150 18 162 16 166 28Z" fill="url(#a-${D.id})"${OL}/><path d="M144 42C144 32 150 27 158 27C165 27 171 31 175 37L180 45C176 49 168 49 162 47L150 49C146 47 144 46 144 42Z" fill="${P}"${OL}/><path d="M166 37C172 38 178 42 180 45C176 49 168 49 162 47Z" fill="#3b3024"/>${eye(158,36,2)}</g></g>${legT(105,89,.9,'la',P,.75)}`},
+igu:D=>{const P=`url(#g-${D.id})`,F=`url(#f-${D.id})`;return `${legQ(144,88,.55,kq(88),'la',F)}${legT(92,82,1.0,'lb',F)}<g class="bd"><path d="M10 92C40 80 70 64 100 60C124 56 140 62 152 70C160 62 166 52 172 46L182 50C178 60 172 72 168 82C162 96 146 104 124 106C104 108 88 104 76 98C56 92 32 94 10 96Z" fill="${P}"${OL}/>${stripes('M54 76q3 8 1 14M70 70q3 10 1 18M86 64q3 12 1 22M118 60q3 14 1 26M136 64q3 12 1 22')}
+<g class="hd"><path d="M170 46C176 37 192 36 200 42L214 52C216 56 212 60 206 58L190 56C180 58 172 54 168 48Z" fill="${P}"${OL}/><path d="M202 55.5l11-1.5" stroke="rgba(0,0,0,.45)" stroke-width=".7"/>${eye(186,45,2.1)}</g></g>${legQ(152,88,.58,kq(88),'lb',P)}<path d="M146 126l-8-9 10 5Z" fill="url(#bone)"${OL}/>${legT(100,83,1.02,'la',P)}`}
+};
+
+/* ---------- dados ---------- */
+const DINOS=[
+{id:'rex',name:'Tiranossauro Rex',say:'Fala-se: ti-ra-no-SSAU-ro réks',b:'#5a4a35',l:'#cbb68c',a:'#7a5a3c',era:'Cretáceo, há 68 milhões de anos',where:'América do Norte',size:'Até 12 metros, igual a um ônibus',food:'Carne',
+story:'O Tiranossauro Rex era o rei dos dinossauros! Ele vivia onde hoje fica a América do Norte. Tinha dentes enormes, do tamanho de bananas, e uma mordida fortíssima. Os bracinhos dele eram bem curtinhos, mas as pernas eram grandes e fortes. E o nariz dele era ótimo para sentir cheiros de muito longe!'},
+{id:'tri',name:'Tricerátops',say:'Fala-se: tri-ce-RÁ-tops',b:'#6b5a3e',l:'#d6c29a',a:'#8a4f32',era:'Cretáceo, há 68 milhões de anos',where:'América do Norte',size:'Uns 9 metros de comprimento',food:'Plantas',
+story:'O nome Tricerátops quer dizer "cara com três chifres". Ele tinha um escudo de osso bem grande atrás da cabeça, que parecia uma coroa! Usava a boca em forma de bico, como a de um papagaio, para cortar plantas. Ele vivia na mesma época e no mesmo lugar que o Tiranossauro Rex.'},
+{id:'bra',name:'Braquiossauro',say:'Fala-se: bra-qui-o-SSAU-ro',b:'#68705f',l:'#c8c6aa',a:'#5a6a55',era:'Jurássico, há 150 milhões de anos',where:'América do Norte',size:'Uns 22 metros, alto como um prédio de 4 andares',food:'Folhas das árvores',
+story:'O Braquiossauro era um gigante gentil! O pescoço dele era tão comprido que ele alcançava as folhas lá no alto das árvores, como uma girafa enorme. As patas da frente eram mais compridas que as de trás. Ele passava o dia todo comendo, comendo e comendo plantas!'},
+{id:'ste',name:'Estegossauro',say:'Fala-se: es-te-go-SSAU-ro',b:'#66603f',l:'#cfc196',a:'#a3542f',era:'Jurássico, há 150 milhões de anos',where:'América do Norte e Portugal',size:'Uns 9 metros de comprimento',food:'Plantas',
+story:'O Estegossauro tinha placas grandes nas costas, que pareciam pipas, e quatro espinhos pontudos na ponta da cauda para se defender. A cabeça dele era pequenininha, e o cérebro também! Ele vivia na América do Norte e também na Europa, em lugares como Portugal.'},
+{id:'spi',name:'Espinossauro',say:'Fala-se: es-pi-no-SSAU-ro',b:'#4d5850',l:'#c9c2a4',a:'#a8653a',era:'Cretáceo, há 95 milhões de anos',where:'Norte da África (Egito e Marrocos)',size:'Uns 14 metros, maior que o T-Rex!',food:'Peixes',
+story:'O Espinossauro tinha uma vela enorme nas costas, feita de espinhos compridos cobertos de pele. Ele passava muito tempo na água, como um crocodilo gigante, e tinha um focinho comprido e fino, perfeito para pegar peixes. Ele era ainda mais comprido que o Tiranossauro Rex!'},
+{id:'ank',name:'Anquilossauro',say:'Fala-se: an-qui-lo-SSAU-ro',b:'#665844',l:'#bcab8b',a:'#463a2b',era:'Cretáceo, há 68 milhões de anos',where:'América do Norte',size:'Uns 7 metros de comprimento',food:'Plantas rasteiras',
+story:'O Anquilossauro era um tanque de guerra vivo! O corpo dele era coberto por placas de osso duras, como uma armadura. Na ponta da cauda ele tinha uma clava pesada, parecida com um martelo, que usava para se defender. Era baixinho e andava devagar, comendo plantas rasteiras.'},
+{id:'par',name:'Parassaurolofo',say:'Fala-se: pa-ras-sau-RO-lo-fo',b:'#4b6650',l:'#d3cfa8',a:'#a0552c',era:'Cretáceo, há 75 milhões de anos',where:'América do Norte',size:'Uns 9 metros de comprimento',food:'Plantas',
+story:'O Parassaurolofo tinha uma crista comprida em forma de tubo na cabeça. A crista era oca por dentro, e os cientistas acham que ele soprava ar por ela para fazer sons, como uma trombeta! Assim ele podia chamar os amigos da manada. Tinha um bico parecido com o de um pato para comer plantas.'},
+{id:'allo',name:'Alossauro',say:'Fala-se: a-lo-SSAU-ro',b:'#76503a',l:'#d6b892',a:'#9a3f26',era:'Jurássico, há 150 milhões de anos',where:'América do Norte e Portugal',size:'Uns 9 metros de comprimento',food:'Carne',
+story:'O Alossauro foi um grande caçador muito antes do Tiranossauro Rex existir. Ele tinha dois chifrinhos em cima dos olhos e braços mais compridos que os do T-Rex, com três garras afiadas em cada mão. Ele vivia na mesma época do Estegossauro.'},
+{id:'pte',name:'Pteranodonte',say:'Fala-se: pte-ra-no-DON-te',b:'#6d6860',l:'#ddd6c8',a:'#8a6c55',a2:'#b5552e',era:'Cretáceo, há 85 milhões de anos',where:'América do Norte, sobre o mar',size:'Asas abertas de até 7 metros',food:'Peixes',sp:'.6s',
+story:'Surpresa: o Pteranodonte não era um dinossauro! Ele era um réptil voador que vivia na mesma época dos dinossauros. Com as asas abertas, ele era mais largo que um carro. Ele voava sobre o mar para pegar peixes com o bico comprido, que não tinha nenhum dente!'},
+{id:'vel',name:'Velociraptor',say:'Fala-se: ve-lo-ci-RAP-tor',b:'#7a5a3a',l:'#dcc6a2',a:'#7a5a3a',era:'Cretáceo, há 75 milhões de anos',where:'Mongólia, na Ásia',size:'Uns 2 metros, do tamanho de um peru',food:'Carne',sp:'.35s',
+story:'O Velociraptor era pequeno, mas muito rápido e esperto! Ele tinha penas pelo corpo, como um passarinho, mas não sabia voar. Em cada pé ele tinha uma garra grande e curvinha. Ele vivia na Ásia, num lugar que hoje se chama Mongólia.'},
+{id:'pachy',name:'Paquicefalossauro',say:'Fala-se: pa-qui-ce-fa-lo-SSAU-ro',b:'#6a624d',l:'#d4c8a3',a:'#8a7a5a',era:'Cretáceo, há 68 milhões de anos',where:'América do Norte',size:'Uns 4,5 metros de comprimento',food:'Plantas',
+story:'O Paquicefalossauro tinha uma cabeça em forma de cúpula, com um osso muito, muito grosso no topo. Em volta da cúpula havia pequenos calombos e espinhos. Os cientistas ainda discutem para que servia essa cabeça dura: talvez para se exibir, ou para empurrar outros da sua espécie.'},
+{id:'irr',name:'Irritator',say:'Fala-se: i-rri-TA-tor',b:'#5a636c',l:'#d2cdbb',a:'#9a5a34',era:'Cretáceo, há 110 milhões de anos',where:'Brasil, na Chapada do Araripe (Ceará)',size:'Uns 7 metros de comprimento',food:'Peixes',
+story:'O Irritator é um dinossauro brasileiro! Ele foi encontrado na Chapada do Araripe, no Ceará. Era primo do Espinossauro e tinha um focinho comprido para pegar peixes. O nome dele vem de "irritar", porque o fóssil chegou aos cientistas cheio de gesso colado, e deu muito trabalho limpar tudo!'}
+,
+{id:'dip',name:'Diplódoco',say:'Fala-se: di-PLÓ-do-co',b:'#6f6a58',l:'#cfc8ab',a:'#6f6a58',era:'Jurássico, há 152 milhões de anos',where:'América do Norte',size:'Uns 26 metros de comprimento',food:'Plantas',
+story:'O Diplódoco era um dos dinossauros mais compridos que já existiram! Metade do comprimento dele era só a cauda, que era fina como um chicote. Os dentes dele pareciam lápis e funcionavam como um pente para arrancar folhas dos galhos.'},
+{id:'carno',name:'Carnotauro',say:'Fala-se: car-no-TAU-ro',b:'#7a4a34',l:'#d8b996',a:'#3a2a20',era:'Cretáceo, há 70 milhões de anos',where:'Argentina, na América do Sul',size:'Uns 8 metros de comprimento',food:'Carne',
+story:'O nome Carnotauro quer dizer "touro comedor de carne", porque ele tinha dois chifres acima dos olhos, como um touro! Os braços dele eram ainda menores que os do T-Rex. Os cientistas encontraram até marcas da pele dele, cheia de escamas e calombos.'},
+{id:'dilo',name:'Dilofossauro',say:'Fala-se: di-lo-fo-SSAU-ro',b:'#5d6a4a',l:'#d6cfa4',a:'#b0522c',era:'Jurássico, há 190 milhões de anos',where:'América do Norte',size:'Uns 7 metros de comprimento',food:'Carne',
+story:'O Dilofossauro tinha duas cristas finas em cima da cabeça, como duas meias-luas. Em filmes ele aparece cuspindo veneno, mas os cientistas nunca encontraram nenhuma prova disso! Ele foi um dos maiores caçadores do começo do Jurássico.'},
+{id:'igu',name:'Iguanodonte',say:'Fala-se: i-gua-no-DON-te',b:'#5a6448',l:'#d0c9a2',a:'#5a6448',era:'Cretáceo, há 125 milhões de anos',where:'Europa (Bélgica e Inglaterra)',size:'Uns 10 metros de comprimento',food:'Plantas',
+story:'O Iguanodonte foi um dos primeiros dinossauros descobertos no mundo, há quase 200 anos! Ele tinha um espinho pontudo no lugar do polegar, que talvez usasse para se defender. Ele podia andar em duas ou em quatro patas.'},
+{id:'gal',name:'Galimimo',say:'Fala-se: ga-li-MI-mo',b:'#8a6e4a',l:'#e2d2b0',a:'#8a6e4a',era:'Cretáceo, há 70 milhões de anos',where:'Mongólia, na Ásia',size:'Uns 6 metros de comprimento',food:'Plantas, insetos e bichinhos',sp:'.32s',
+story:'O Galimimo parecia uma avestruz gigante! Tinha pescoço comprido, cabeça pequena e um bico sem dentes. As pernas longas faziam dele um dos dinossauros mais rápidos que existiram. Ele comia de tudo um pouco: plantas, insetos e pequenos animais.'},
+{id:'ovi',name:'Oviraptor',say:'Fala-se: o-vi-RAP-tor',b:'#6a5a4a',l:'#ddd0b8',a:'#c0602e',era:'Cretáceo, há 75 milhões de anos',where:'Mongólia, na Ásia',size:'Uns 2 metros, do tamanho de um cachorro grande',food:'Plantas e pequenos animais',sp:'.4s',
+story:'O nome Oviraptor quer dizer "ladrão de ovos", porque acharam o fóssil dele em cima de um ninho. Mas depois os cientistas descobriram que os ovos eram dele mesmo! Ele estava cuidando dos filhotes, como uma galinha. Ele tinha penas, um bico forte e uma crista na cabeça.'},
+{id:'stau',name:'Estauricossauro',say:'Fala-se: es-tau-ri-co-SSAU-ro',b:'#7a6248',l:'#dccaa6',a:'#7a6248',era:'Triássico, há 233 milhões de anos',where:'Brasil, no Rio Grande do Sul',size:'Uns 2 metros de comprimento',food:'Carne',sp:'.45s',
+story:'O Estauricossauro é um dinossauro brasileiro e um dos mais antigos do mundo inteiro! Ele viveu no Rio Grande do Sul, quando os dinossauros estavam só começando a aparecer. Era pequeno, leve e rápido, e caçava outros animais pequenos.'},
+{id:'maxa',name:'Maxakalissauro',say:'Fala-se: ma-xa-ka-li-SSAU-ro',b:'#76705e',l:'#d2ccb4',a:'#5e5646',era:'Cretáceo, há 80 milhões de anos',where:'Brasil, em Minas Gerais',size:'Uns 13 metros de comprimento',food:'Plantas',
+story:'O Maxakalissauro é um gigante brasileiro, encontrado em Minas Gerais! O nome dele é uma homenagem ao povo indígena Maxakali. Ele era um titanossauro, de pescoço comprido, e tinha pequenas placas de osso nas costas para se proteger.'}
+];
+
+/* gradientes de cada animal: costas escuras, barriga clara */
+document.getElementById('defs').insertAdjacentHTML('beforeend',DINOS.map(D=>{const g=(id,top,mid,bot)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${bot}"/></linearGradient>`;
+ return g('g-'+D.id,shade(D.b,-.15),D.b,D.l)+g('f-'+D.id,shade(D.b,-.4),shade(D.b,-.3),shade(D.l,-.35))+g('a-'+D.id,shade(D.a,.25),D.a,shade(D.a,-.3))+g('a2-'+D.id,shade(D.a2||D.a,.2),D.a2||D.a,shade(D.a2||D.a,-.3))}).join(''));
+
+const $=s=>document.getElementById(s);
+const fig=(D,cls='')=>`<g class="${cls}" style="--sp:${D.sp||'.7s'}" filter="url(#skin)">${DRAW[D.id](D)}</g>`;
+const fern=(x,s,c)=>`<g transform="translate(${x} 130) scale(${s})" fill="${c}"><path d="M0 0C-4-10-16-18-26-18C-16-14-8-8 0 0ZM0 0C4-12 16-22 28-22C18-16 8-8 0 0ZM0 0C-2-14-8-26-16-32C-8-22-4-12 0 0ZM0 0C2-14 8-28 18-34C10-24 4-12 0 0Z"/></g>`;
+const araucaria=(x,s)=>`<g transform="translate(${x} 132) scale(${s})"><path d="M-1.5 0L-1 -60L1 -60L1.5 0Z" fill="#4a3826"/>${[0,1,2,3,4].map(i=>`<path d="M0 ${-60+i*4}C-10 ${-56+i*4} -16 ${-52+i*4} -20 ${-48+i*4}C-10 ${-50+i*4} 10 ${-50+i*4} 20 ${-48+i*4}C16 ${-52+i*4} 10 ${-56+i*4} 0 ${-60+i*4}Z" fill="${i%2?'#2f5a34':'#3a6a3c'}"/>`).join('')}</g>`;
+const PAL={day:{sky:'url(#sky)',sun:'var(--sunc)',sx:40,sy:26,sr:11,m1:'var(--m1)',m2:'var(--m2)',volc:'var(--volc)',gr:'url(#gr)'},
+ dusk:{sky:'url(#skyD)',sun:'#ffd27a',sx:120,sy:94,sr:15,m1:'#8a6a86',m2:'#4b553c',volc:'#4a3540',gr:'url(#grD)'}};
+const sceneBG=(moving,c=PAL.day)=>`<rect width="240" height="150" fill="${c.sky}"/><circle cx="${c.sx}" cy="${c.sy}" r="${c.sr}" fill="${c.sun}" opacity=".9"/>
+${moving?'<g class="cloud"><ellipse cx="0" cy="22" rx="22" ry="5" fill="#fff" opacity=".7"/><ellipse cx="14" cy="18" rx="12" ry="5" fill="#fff" opacity=".7"/></g>':'<ellipse cx="190" cy="20" rx="26" ry="5" fill="#fff" opacity=".55"/>'}
+<path d="M0 98L30 74L52 86L84 60L118 84L150 66L190 88L240 70V150H0Z" fill="${c.m1}" filter="url(#haze)"/>
+<path d="M146 98L176 50L190 50L222 98Z" fill="${c.volc}" filter="url(#haze)"/><path d="M176 50h14l-2 6h-10z" fill="#d9542a"/><circle class="smoke" cx="183" cy="42" r="7" fill="#ddd" opacity=".7"/>
+<path d="M0 114Q60 98 120 108T240 104V150H0Z" fill="${c.m2}"/>${araucaria(16,1)}${araucaria(222,.8)}
+<rect y="128" width="240" height="22" fill="${c.gr}"/>${fern(36,.7,'#3f6b36')}${fern(206,.6,'#486f3a')}`;
+
+const LEN={dip:26,carno:8,dilo:7,igu:10,gal:6,ovi:2,stau:2,maxa:13,rex:12,tri:9,bra:22,ste:9,spi:14,ank:7,par:9,allo:9,pte:7,vel:2,pachy:4.5,irr:7};
+const BB={};
+{const m=document.createElementNS('http://www.w3.org/2000/svg','svg');m.setAttribute('style','position:absolute;visibility:hidden;width:0;height:0');document.body.append(m);
+ for(const D of DINOS){m.innerHTML=`<g>${DRAW[D.id](D)}</g>`;const g=m.firstChild,h=g.querySelector('.hd');BB[D.id]={all:g.getBBox(),hd:h?h.getBBox():g.getBBox()}}m.remove()}
+const VIEWS=[['retrato','Retrato'],['rosto','De pertinho'],['entardecer','Com o filhote, ao entardecer'],['tamanho','Tamanho perto de uma criança']];
+const child=(x,g,hpx)=>{const k=hpx/60;return `<g transform="translate(${x} ${g}) scale(${k})" fill="var(--ink)" opacity=".85"><circle cx="0" cy="-52" r="8"/><path d="M-7 -42H7L10 -20H6V0H1.5L0 -16L-1.5 0H-6V-20H-10Z"/><path d="M-7 -40L-13 -24M7 -40L13 -24" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round"/></g>`};
+const nf=n=>String(n).replace('.',',');
+function view(D,k){
+  const place=`<g transform="translate(10 8) scale(.92)">${fig(D)}</g>`,sh=`<ellipse cx="120" cy="134" rx="78" ry="4" fill="#000" opacity="${D.id==='pte'?0:.2}"/>`;
+  if(k==='rosto'){const h=BB[D.id].hd,x=h.x*.92+10,y=h.y*.92+8,w=h.width*.92,hh=h.height*.92;
+    let W=Math.min(240,Math.max(w*1.7,hh*1.7*1.6,70)),H=W/1.6;let vx=Math.max(0,Math.min(240-W,x+w/2-W/2)),vy=Math.max(0,Math.min(150-H,y+hh/2-H/2));
+    return {vb:`${vx.toFixed(1)} ${vy.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`,h:`<g filter="url(#dof)">${sceneBG(false)}</g>${place}`}}
+  if(k==='entardecer')return {vb:'0 0 240 150',h:sceneBG(false,PAL.dusk)+`<ellipse cx="150" cy="131" rx="66" ry="3.5" fill="#000" opacity="${D.id==='pte'?0:.25}"/><g transform="translate(-2 ${D.id==='pte'?40:72}) scale(.44)">${fig(D)}</g><g transform="translate(48 15) scale(.82)">${fig(D)}</g><rect width="240" height="150" fill="#ff8a3d" opacity=".12"/>`};
+  if(k==='tamanho'){const b=BB[D.id].all,L=LEN[D.id];let ppm=196/(L+2.2),s=L*ppm/b.width;if(b.height*s>100){s=100/b.height;ppm=s*b.width/L}
+    const x0=14+1.6*ppm,tx=x0-b.x*s,ty=128-(b.y+b.height)*s,step=L>10?5:1;let ticks='';for(let m=0;m*ppm<=228;m+=step)ticks+=`<path d="M${(8+m*ppm).toFixed(1)} 128v3" stroke="var(--soft)"/>`;
+    return {vb:'0 0 240 150',h:`<rect width="240" height="150" fill="var(--chip)"/>${[30,50,70,90,110].map(y=>`<path d="M0 ${y}H240" stroke="var(--soft)" stroke-width=".3" opacity=".5"/>`).join('')}<path d="M0 128H240" stroke="var(--soft)" stroke-width="1"/>${ticks}
+    ${child(14,128,1.2*ppm)}<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(4)})">${fig(D)}</g>
+    <text x="8" y="142" font-size="7.5" fill="var(--ink)" font-family="Baloo 2,sans-serif">Criança 1,2 m · ${D.name} ${nf(L)} m${D.id==='pte'?' de asas':''}</text><text x="232" y="142" font-size="6.5" text-anchor="end" fill="var(--soft)" font-family="Baloo 2,sans-serif">risquinho = ${step} m</text>`}}
+  return {vb:'0 0 240 150',h:sceneBG(false)+sh+place};
+}
+let vcur='retrato';
+
+let ratings={},cur=0,onlyFav=false,speaking=false;
+try{ratings=JSON.parse(localStorage.getItem('dino-stars')||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('dino-stars',JSON.stringify(ratings))}catch(e){}};
+const starPath='M24 4l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z';
+
+function renderRow(){
+  const list=DINOS.map((D,i)=>({D,i})).filter(o=>!onlyFav||(ratings[o.D.id]||0)>0);
+  $('row').innerHTML=list.length?list.map(({D,i})=>`<button class="chip" data-i="${i}" aria-current="${i===cur}"><svg viewBox="0 0 240 150" aria-hidden="true">${fig(D)}</svg><b>${D.name}</b><small>${'★'.repeat(ratings[D.id]||0)||'&nbsp;'}</small></button>`).join('')
+  :`<p class="empty">Você ainda não tem favoritos. Toque nas estrelinhas de um dinossauro!</p>`;
+  const c=$('row').querySelector('[aria-current=true]');if(c)c.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function renderStars(){
+  const r=ratings[DINOS[cur].id]||0;
+  $('stars').innerHTML=[1,2,3,4,5].map(n=>`<button class="star ${n<=r?'on':''}" data-n="${n}" aria-label="${n} estrela${n>1?'s':''}" aria-pressed="${n<=r}"><svg viewBox="0 0 48 48"><path d="${starPath}"/></svg></button>`).join('');
+}
+function show(i){
+  stop();cur=i;const D=DINOS[i];
+  vcur='retrato';
+  $('scene').innerHTML=view(D,'retrato').h;$('scene').setAttribute('aria-label','Ilustração do '+D.name);
+  $('gifcap').textContent=D.id==='pte'?'Veja o '+D.name+' voando!':'Veja o '+D.name+' andando!';
+  $('gif').innerHTML=sceneBG(true)+`<g class="run">${[0,60,120,180,240].map(x=>`<ellipse cx="${x+14}" cy="138" rx="3" ry="1.4" fill="rgba(0,0,0,.25)"/><ellipse cx="${x+44}" cy="144" rx="4" ry="1.6" fill="rgba(0,0,0,.2)"/>`).join('')}</g><g transform="translate(10 8) scale(.92)">${fig(D,'mov')}</g>`;
+  $('name').textContent=D.name;$('say').textContent=D.say;
+  $('facts').innerHTML=[['Quando viveu',D.era],['Onde viveu',D.where],['Tamanho',D.size],['Comida',D.food]].map(([k,v])=>`<div class="fact"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('story').textContent=D.story;$('note').textContent='';
+  renderStars();renderRow();puzzle();
+}
+function stop(){try{speechSynthesis.cancel()}catch(e){}speaking=false;$('lbl').textContent='Ouvir a história';$('ico').setAttribute('d','M13 10l12 7-12 7z');$('story').textContent=DINOS[cur].story}
+function speak(){
+  if(speaking){stop();return}
+  if(!('speechSynthesis' in window)){$('note').textContent='Este aparelho não consegue ler em voz alta. Peça para um adulto ler com você!';return}
+  const D=DINOS[cur],u=new SpeechSynthesisUtterance(D.name+'. '+D.story);
+  const vs=speechSynthesis.getVoices(),v=vs.find(v=>/^pt(-|_)BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang));
+  if(v)u.voice=v;u.lang='pt-BR';u.rate=.92;u.pitch=1.15;
+  const off=D.name.length+2;
+  u.onboundary=e=>{const s=e.charIndex-off;if(s<0)return;const t=D.story,end=t.slice(s).search(/[\s.,!?]/),en=end<0?t.length:s+end;
+    $('story').innerHTML='';$('story').append(t.slice(0,s));const m=document.createElement('span');m.className='now';m.textContent=t.slice(s,en);$('story').append(m,t.slice(en))};
+  u.onend=u.onerror=()=>stop();
+  speechSynthesis.cancel();speechSynthesis.speak(u);speaking=true;
+  $('lbl').textContent='Parar';$('ico').setAttribute('d','M11 11h12v12H11z');
+}
+
+$('row').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)show(+b.dataset.i)});
+$('stars').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const id=DINOS[cur].id,n=+b.dataset.n;
+  ratings[id]=ratings[id]===n?0:n;save();renderStars();renderRow();const nb=$('stars').querySelector(`[data-n="${n}"]`);nb&&nb.classList.add('pop')});
+$('listen').addEventListener('click',speak);
+let placed=0;
+function puzzle(){
+  const D=DINOS[cur],inner=view(D,'retrato').h,q=[[0,0],[120,0],[0,75],[120,75]],vb=([x,y])=>`${x} ${y} 120 75`;
+  $('board').classList.remove('ok');
+  $('board').innerHTML=q.map((p,i)=>`<div class="slot" data-s="${i}"><svg class="ghost" viewBox="${vb(p)}" aria-hidden="true">${inner}</svg></div>`).join('');
+  const order=[0,1,2,3];do{for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}while(order.every((v,i)=>v===i));
+  $('tray').innerHTML=order.map(i=>`<div class="cell"><button class="piece" data-p="${i}" style="--r:${(Math.random()*12-6).toFixed(1)}deg" aria-label="Peça ${i+1}"><svg viewBox="${vb(q[i])}" aria-hidden="true">${inner}</svg></button></div>`).join('');
+  placed=0;$('done').hidden=true;$('ptxt').textContent='Toque nas peças para montar o '+D.name+'!';
+}
+function confetti(){const cs=['#ffc61a','#ff7a2f','#2e8f55','#4aa3df','#e04f7a'];for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDelay=(Math.random()*.6)+'s';document.body.append(c);setTimeout(()=>c.remove(),2600)}}
+function win(){
+  const D=DINOS[cur];$('board').classList.add('ok');$('dtxt').textContent='Parabéns! Você montou o '+D.name+'!';$('done').hidden=false;
+  try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti()}catch(e){}
+  try{stop();const u=new SpeechSynthesisUtterance('Parabéns! Você montou o '+D.name+'!');u.lang='pt-BR';u.pitch=1.2;const v=speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+$('tray').addEventListener('click',e=>{
+  const b=e.target.closest('.piece');if(!b||b.classList.contains('in'))return;
+  const slot=$('board').querySelector(`[data-s="${b.dataset.p}"]`),r1=b.getBoundingClientRect();
+  slot.append(b);b.classList.add('in');b.tabIndex=-1;b.setAttribute('aria-disabled','true');
+  const r2=b.getBoundingClientRect();
+  b.style.transformOrigin='0 0';b.style.transition='none';
+  b.style.transform=`translate(${r1.left-r2.left}px,${r1.top-r2.top}px) scale(${r1.width/r2.width})`;
+  b.getBoundingClientRect();
+  b.style.transition='transform .6s cubic-bezier(.3,1.35,.5,1)';b.style.transform='none';
+  placed++;if(placed===4)setTimeout(win,650);
+});
+$('again').addEventListener('click',puzzle);
+$('goPuz').addEventListener('click',()=>$('puz').scrollIntoView({behavior:'smooth',block:'start'}));
+
+$('prev').addEventListener('click',()=>show((cur+DINOS.length-1)%DINOS.length));
+$('next').addEventListener('click',()=>show((cur+1)%DINOS.length));
+const tab=f=>{onlyFav=f;$('tAll').setAttribute('aria-pressed',!f);$('tFav').setAttribute('aria-pressed',f);renderRow()};
+$('tAll').addEventListener('click',()=>tab(false));$('tFav').addEventListener('click',()=>tab(true));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+try{speechSynthesis.getVoices()}catch(e){}
+show(0);
+}
+</script>
+</body>
+</html>
