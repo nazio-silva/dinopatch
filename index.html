@@ -54,7 +54,7 @@ header p{margin:0;font-size:18px;opacity:.95;flex:1 1 220px}
 <header>
   <svg class="egg" viewBox="0 0 54 66" aria-hidden="true"><ellipse cx="27" cy="38" rx="24" ry="27" fill="#fff6dd"/><circle cx="18" cy="30" r="5" fill="#7fcf6a"/><circle cx="34" cy="46" r="7" fill="#7fcf6a"/><circle cx="33" cy="22" r="3.5" fill="#7fcf6a"/><path d="M5 34l8-6 7 7 7-8 7 8 7-7 9 6" fill="none" stroke="#c98f4e" stroke-width="3" stroke-linejoin="round"/></svg>
   <h1>Dinolândia</h1>
-  <p>20 animais pré-históricos! Escolha um, dê estrelinhas e ouça a história dele.</p>
+  <p>20 animais pré-históricos! Escolha um, dê estrelinhas, ouça a história, pinte e choque o ovo dele.</p>
 </header>
 
 <style>
@@ -150,7 +150,7 @@ main{padding:0 max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
       <p class="story" id="story"></p>
       <button class="listen" id="listen"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#fff"/><path id="ico" d="M13 10l12 7-12 7z" fill="#ff7a2f"/></svg><span id="lbl">Ouvir a história</span></button>
       <p class="note" id="note"></p>
-      <div class="nav"><button id="prev">← Anterior</button><button id="next">Próximo →</button><button id="goPuz">Quebra-cabeça ↓</button></div>
+      <div class="nav"><button id="prev">← Anterior</button><button id="next">Próximo →</button><button id="goPuz">Quebra-cabeça ↓</button><button id="goPint">Pintar ↓</button><button id="goOvo">Chocar o ovo ↓</button></div>
     </div>
   </article>
   <style>
@@ -182,6 +182,85 @@ main{padding:0 max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
     <p class="ptxt" id="ptxt"></p>
     <div class="pz"><div class="board" id="board"></div><div class="tray" id="tray" role="group" aria-label="Peças"></div></div>
     <div class="done" id="done" hidden><span id="dtxt"></span><button id="again">Jogar de novo</button></div>
+  </section>
+
+  <style>
+  .pg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);align-items:start}
+  .psvg{width:100%;aspect-ratio:8/5;display:block;border-radius:22px;background:#fff;box-shadow:0 0 0 3px var(--chip);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .psvg.brush{touch-action:none;cursor:crosshair}
+  .lab{font-weight:700;margin:0 0 6px;font-size:16px;color:var(--soft)}
+  .pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .sw{aspect-ratio:1;border-radius:50%;border:3px solid rgba(0,0,0,.15);background:var(--c);min-height:44px;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .15s}
+  .sw[aria-pressed=true]{transform:scale(1.14);outline:4px solid var(--acc);outline-offset:2px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .seg[hidden]{display:none}
+  .seg button,.acts button{border:0;border-radius:999px;background:var(--chip);min-height:48px;padding:0 18px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+  .seg button[aria-pressed=true]{background:var(--sun);color:#3b2a00}
+  .seg svg{width:22px;height:22px}
+  .sz span{display:inline-block;border-radius:50%;background:currentColor}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .acts #pSave{background:var(--acc);color:#fff;box-shadow:0 4px 0 #c4501a}
+  @media(max-width:780px){.pg{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <section class="card puz" id="pint" aria-labelledby="pih">
+    <h2 id="pih">Pintar</h2>
+    <p class="ptxt" id="pitxt"></p>
+    <div class="pg">
+      <svg class="psvg" id="paint" viewBox="0 0 240 150" role="img" aria-label="Desenho para pintar"></svg>
+      <div class="tools">
+        <p class="lab">Cores</p>
+        <div class="pal" id="pal" role="group" aria-label="Cores"></div>
+        <p class="lab">Ferramenta</p>
+        <div class="seg" role="group" aria-label="Ferramenta">
+          <button id="tFill" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10l7-7 8 8-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 10h15l-7 7z" fill="currentColor"/><path d="M20 14q2 3 0 5q-2-2 0-5z" fill="currentColor"/></svg>Balde de tinta</button>
+          <button id="tBrush" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3L10 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M9 13q-4 0-4 4q0 2-2 3q6 1 8-2q2-3-2-5z" fill="currentColor"/></svg>Pincel</button>
+        </div>
+        <div class="seg sz" id="sz" role="group" aria-label="Tamanho do pincel" hidden>
+          <button data-w="2" aria-label="Pincel fino" aria-pressed="false"><span style="width:8px;height:8px"></span></button>
+          <button data-w="4" aria-label="Pincel médio" aria-pressed="true"><span style="width:14px;height:14px"></span></button>
+          <button data-w="8" aria-label="Pincel grosso" aria-pressed="false"><span style="width:22px;height:22px"></span></button>
+        </div>
+        <div class="acts"><button id="pUndo">↶ Desfazer</button><button id="pReal">Cores de verdade</button><button id="pClear">Apagar tudo</button><button id="pSave">Salvar desenho</button></div>
+        <p class="note" id="pnote"></p>
+      </div>
+    </div>
+  </section>
+
+  <style>
+  .og{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);align-items:center}
+  .mom{margin:0}
+  .mom svg{width:100%;aspect-ratio:8/5;display:block;border-radius:22px}
+  .mom figcaption{font-weight:700;color:var(--soft);margin-top:6px;font-size:18px}
+  .ovobtn{border:0;padding:0;border-radius:26px;background:radial-gradient(circle at 50% 58%,var(--sun) 0,var(--chip) 68%);width:100%;max-width:380px;justify-self:center;box-shadow:0 6px 0 rgba(0,0,0,.16);-webkit-tap-highlight-color:transparent}
+  .ovobtn svg{display:block;width:100%;aspect-ratio:1}
+  .ovo-all,.fly,.baby,.jump,.burst{transform-box:fill-box;transform-origin:50% 100%}
+  .wob{animation:wob .45s}
+  @keyframes wob{20%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+  .fly{animation:fly .9s ease-in forwards}
+  @keyframes fly{to{transform:translate(-40px,-110px) rotate(-55deg);opacity:0}}
+  .baby{animation:hatch .8s .15s cubic-bezier(.3,1.5,.5,1) both}
+  @keyframes hatch{from{transform:translateY(40px) scale(.2);opacity:0}}
+  .jump{animation:jump .5s}
+  @keyframes jump{40%{transform:translateY(-14px) scale(1.06)}}
+  .burst{transform-origin:center;animation:burst 1s ease-out forwards}
+  @keyframes burst{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+  .cole{margin:22px 0 8px;font-size:20px}
+  .ninhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+  .ninho{border:0;border-radius:16px;background:var(--chip);padding:4px;min-height:56px}
+  .ninho svg{display:block;width:100%;height:48px}
+  .ninho[aria-current=true]{outline:3px solid var(--acc)}
+  @media(max-width:700px){.og{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <section class="card puz" id="ovo" aria-labelledby="oh">
+    <h2 id="oh">Chocar o ovo</h2>
+    <p class="ptxt" id="otxt"></p>
+    <div class="og">
+      <figure class="mom"><svg id="mom" viewBox="0 0 240 150" role="img"></svg><figcaption id="momcap"></figcaption></figure>
+      <button class="ovobtn" id="ovobtn" aria-label="Quebrar o ovo"><svg id="ovosvg" viewBox="0 0 200 200" aria-hidden="true"></svg></button>
+    </div>
+    <div class="done" id="odone" hidden><span id="odtxt"></span><button id="oagain">Chocar de novo</button></div>
+    <h3 class="cole">Filhotes encontrados: <span id="ocount"></span></h3>
+    <div class="ninhos" id="ninhos" role="group" aria-label="Ninhos de cada mamãe"></div>
   </section>
 </main>
 
@@ -391,7 +470,7 @@ function show(i){
   $('name').textContent=D.name;$('say').textContent=D.say;
   $('facts').innerHTML=[['Quando viveu',D.era],['Onde viveu',D.where],['Tamanho',D.size],['Comida',D.food]].map(([k,v])=>`<div class="fact"><small>${k}</small><b>${v}</b></div>`).join('');
   $('story').textContent=D.story;$('note').textContent='';
-  renderStars();renderRow();puzzle();
+  renderStars();renderRow();puzzle();paintLoad();ovoNew();
 }
 function stop(){try{speechSynthesis.cancel()}catch(e){}speaking=false;$('lbl').textContent='Ouvir a história';$('ico').setAttribute('d','M13 10l12 7-12 7z');$('story').textContent=DINOS[cur].story}
 function speak(){
@@ -446,6 +525,146 @@ $('next').addEventListener('click',()=>show((cur+1)%DINOS.length));
 const tab=f=>{onlyFav=f;$('tAll').setAttribute('aria-pressed',!f);$('tFav').setAttribute('aria-pressed',f);renderRow()};
 $('tAll').addEventListener('click',()=>tab(false));$('tFav').addEventListener('click',()=>tab(true));
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+const fala=t=>{try{stop();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.pitch=1.25;const v=speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+const festa=()=>{try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti()}catch(e){}};
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- PINTAR ---------- */
+const PCOL=[['#ffffff','Branco'],['#e53935','Vermelho'],['#ff7a2f','Laranja'],['#ffc61a','Amarelo'],['#8bc34a','Verde-claro'],['#2e8f55','Verde'],
+ ['#4aa3df','Azul'],['#3949ab','Azul-escuro'],['#8e44ad','Roxo'],['#e04f7a','Rosa'],['#8b5a2b','Marrom'],['#3a3a3a','Preto']];
+const REG=['body','det','det2','horn','sky','sun','hill','volc','ground'];
+const blank=()=>({c:Object.fromEntries(REG.map(r=>[r,'#ffffff'])),s:[]});
+let pc=PCOL[1][0],ptool='fill',pw=4,pstate=blank(),undo=[],stroke=null,live=null,paints={};
+try{paints=JSON.parse(localStorage.getItem('dino-paint')||'{}')||{}}catch(e){}
+const SKIN=$('skin').outerHTML.replace('id="skin"','id="pskin"');
+const LN=' stroke="#3b3326" stroke-width=".9" stroke-linejoin="round"';
+const grad=(id,t,m,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const pathD=p=>p.length<4?`M${p[0]} ${p[1]}l.01 0`:'M'+p.slice(0,2).join(' ')+'L'+p.slice(2).join(' ');
+const strokeSVG=s=>`<path d="${pathD(s.p)}" stroke="${s.c}" stroke-width="${s.w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+function paintSVG(D,st){
+  const c=st.c,F={...D,id:'pnt',b:c.body,l:shade(c.body,.55),a:c.det,a2:c.det2};
+  const defs=grad('g-pnt',shade(F.b,-.12),F.b,F.l)+grad('f-pnt',shade(F.b,-.4),shade(F.b,-.3),shade(F.l,-.35))+grad('a-pnt',shade(F.a,.25),F.a,shade(F.a,-.3))+grad('a2-pnt',shade(F.a2,.2),F.a2,shade(F.a2,-.3))
+   +`<linearGradient id="bn-pnt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c.horn,.4)}"/><stop offset="1" stop-color="${shade(c.horn,-.25)}"/></linearGradient>`+SKIN;
+  return `<defs>${defs}</defs><rect data-r="sky" width="240" height="150" fill="${c.sky}"/>
+<circle data-r="sun" cx="40" cy="26" r="11" fill="${c.sun}"${LN}/>
+<path data-r="hill" d="M0 98L30 74L52 86L84 60L118 84L150 66L190 88L240 70V150H0Z" fill="${c.hill}"${LN}/>
+<path data-r="volc" d="M146 98L176 50L190 50L222 98Z" fill="${c.volc}"${LN}/>
+<path data-r="ground" d="M0 114Q60 98 120 108T240 104V150H0Z" fill="${c.ground}"${LN}/>
+<ellipse cx="120" cy="134" rx="78" ry="4" fill="#000" opacity="${D.id==='pte'?0:.15}" pointer-events="none"/>
+<g class="pdino" transform="translate(10 8) scale(.92)"><g filter="url(#pskin)">${DRAW[D.id](F).replaceAll('url(#bone)','url(#bn-pnt)')}</g></g>
+<g id="pstrokes" pointer-events="none">${st.s.map(strokeSVG).join('')}</g>`;
+}
+const paintDraw=()=>{$('paint').innerHTML=paintSVG(DINOS[cur],pstate)};
+function paintLoad(){
+  const D=DINOS[cur],sv=paints[D.id];
+  pstate=sv?{c:{...blank().c,...sv.c},s:Array.isArray(sv.s)?sv.s:[]}:blank();undo=[];stroke=null;
+  $('pitxt').textContent='Escolha uma cor e toque no '+D.name+' para pintar! Dá para pintar o céu, o sol e o chão também.';
+  $('paint').setAttribute('aria-label','Desenho do '+D.name+' para pintar');$('pnote').textContent='';
+  paintDraw();
+}
+const savePaint=()=>{paints[DINOS[cur].id]=pstate;try{localStorage.setItem('dino-paint',JSON.stringify(paints))}catch(e){$('pnote').textContent='Não deu para guardar este desenho no aparelho.'}};
+const push=()=>{undo.push(JSON.stringify(pstate));if(undo.length>40)undo.shift()};
+function regionOf(t){
+  const r=t.closest('[data-r]');if(r)return r.dataset.r;
+  const f=t.getAttribute('fill')||'';
+  if(f.includes('a2-pnt'))return 'det2';if(f.includes('a-pnt'))return 'det';if(f.includes('bn-pnt'))return 'horn';
+  return t.closest('.pdino')?'body':null;
+}
+$('pal').innerHTML=PCOL.map(([c,n])=>`<button class="sw" style="--c:${c}" data-c="${c}" aria-label="${n}" aria-pressed="${c===pc}"></button>`).join('');
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;pc=b.dataset.c;$('pal').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const setTool=t=>{ptool=t;$('tFill').setAttribute('aria-pressed',t==='fill');$('tBrush').setAttribute('aria-pressed',t==='brush');$('sz').hidden=t!=='brush';$('paint').classList.toggle('brush',t==='brush')};
+$('tFill').addEventListener('click',()=>setTool('fill'));$('tBrush').addEventListener('click',()=>setTool('brush'));
+$('sz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pw=+b.dataset.w;$('sz').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('paint').addEventListener('click',e=>{
+  if(ptool!=='fill')return;const r=regionOf(e.target);if(!r||pstate.c[r]===pc)return;
+  push();pstate.c[r]=pc;paintDraw();savePaint();
+});
+const svgPt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('paint').getScreenCTM().inverse());return [+p.x.toFixed(1),+p.y.toFixed(1)]};
+$('paint').addEventListener('pointerdown',e=>{
+  if(ptool!=='brush')return;e.preventDefault();
+  try{$('paint').setPointerCapture(e.pointerId)}catch(_){}
+  push();stroke={c:pc,w:pw,p:svgPt(e)};pstate.s.push(stroke);
+  $('pstrokes').insertAdjacentHTML('beforeend',strokeSVG(stroke));live=$('pstrokes').lastChild;
+});
+$('paint').addEventListener('pointermove',e=>{
+  if(!stroke)return;const [x,y]=svgPt(e),p=stroke.p,n=p.length;
+  if(Math.hypot(x-p[n-2],y-p[n-1])<.8)return;p.push(x,y);live.setAttribute('d',pathD(p));
+});
+const endStroke=()=>{if(!stroke)return;stroke=null;live=null;savePaint()};
+$('paint').addEventListener('pointerup',endStroke);$('paint').addEventListener('pointercancel',endStroke);
+$('pUndo').addEventListener('click',()=>{if(!undo.length){$('pnote').textContent='Não tem mais nada para desfazer.';return}pstate=JSON.parse(undo.pop());$('pnote').textContent='';paintDraw();savePaint()});
+$('pClear').addEventListener('click',()=>{push();pstate=blank();paintDraw();savePaint();$('pnote').textContent='Desenho limpinho! Se quiser voltar, toque em Desfazer.'});
+$('pReal').addEventListener('click',()=>{const D=DINOS[cur];push();
+  Object.assign(pstate.c,{body:D.b,det:D.a,det2:D.a2||D.a,horn:'#e6dcc2',sky:'#a9cfe0',sun:'#fff4c2',hill:'#9db0a8',volc:'#6e5a50',ground:'#8f7d55'});
+  paintDraw();savePaint();$('pnote').textContent='Essas são as cores que os cientistas imaginam para o '+D.name+'.'});
+$('pSave').addEventListener('click',()=>{
+  const D=DINOS[cur],W=1440,H=900,src=`<svg xmlns="${NS}" viewBox="0 0 240 150" width="${W}" height="${H}">${$('paint').innerHTML}</svg>`,img=new Image();
+  const fail=()=>{$('pnote').textContent='Este aparelho não conseguiu salvar. Peça para um adulto tirar uma foto da tela!'};
+  img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(img,0,0,W,H);
+    cv.toBlob(b=>{if(!b)return fail();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='meu-'+D.id+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('pnote').textContent='Desenho salvo!'})}catch(e){fail()}};
+  img.onerror=fail;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);
+});
+
+/* ---------- CHOCAR O OVO ---------- */
+let ostage=0,ohatched=false,hatched={};
+try{hatched=JSON.parse(localStorage.getItem('dino-ovos')||'{}')||{}}catch(e){}
+const EGG='M100 34C132 34 152 88 152 124C152 160 129 180 100 180C71 180 48 160 48 124C48 88 68 34 100 34Z';
+const ZZ=[];for(let x=40,i=0;x<=160;x+=8,i++)ZZ.push([x,i%2?104:116]);
+const CLIPT='0,0 200,0 200,110 '+[...ZZ].reverse().map(p=>p.join(',')).join(' ')+' 0,110';
+const CLIPB='0,200 200,200 200,110 '+[...ZZ].reverse().map(p=>p.join(',')).join(' ')+' 0,110';
+const rnd=s=>{let h=7;for(const ch of s)h=Math.imul(h,31)+ch.charCodeAt(0)|0;return()=>((h=Math.imul(h,1103515245)+12345|0)>>>0)/4294967296};
+function ovoDraw(anim){
+  const D=DINOS[cur],R=rnd(D.id);
+  const spots=Array.from({length:11},()=>`<ellipse cx="${(50+R()*100).toFixed(1)}" cy="${(40+R()*135).toFixed(1)}" rx="${(3+R()*6).toFixed(1)}" ry="${(2.5+R()*4).toFixed(1)}" fill="${D.a}" opacity=".6"/>`).join('');
+  const defs=`<defs><radialGradient id="ovo-g" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${shade(D.l,.6)}"/><stop offset="1" stop-color="${shade(D.l,-.05)}"/></radialGradient>
+<radialGradient id="ovo-sh" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+<clipPath id="ovo-in"><path d="${EGG}"/></clipPath><clipPath id="ovo-ct"><polygon points="${CLIPT}"/></clipPath><clipPath id="ovo-cb"><polygon points="${CLIPB}"/></clipPath></defs>`;
+  const shell=`<path d="${EGG}" fill="url(#ovo-g)"/><g clip-path="url(#ovo-in)">${spots}<path d="${EGG}" fill="url(#ovo-sh)"/></g><path d="${EGG}" fill="none" stroke="rgba(40,25,10,.5)" stroke-width="1.6"/>`;
+  const nestB=`<ellipse cx="100" cy="176" rx="86" ry="20" fill="#5a3d22"/>`;
+  const nestF=`<path d="M12 170Q100 198 188 170L184 186Q100 214 16 186Z" fill="#8a6238" stroke="#5a3d22" stroke-width="1.2"/><path d="M24 178Q60 192 100 190M40 185Q90 200 160 183M30 174Q70 186 120 186M110 192Q150 190 178 176" stroke="#b08550" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  let mid='';
+  if(ohatched){
+    const b=BB[D.id].all,s=.5,tx=100-(b.x+b.width/2)*s,ty=96-(b.y+b.height/2)*s;
+    if(anim==='hatch')mid+=`<g class="burst">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${(100+Math.cos(a)*30).toFixed(1)} ${(100+Math.sin(a)*30).toFixed(1)}L${(100+Math.cos(a)*70).toFixed(1)} ${(100+Math.sin(a)*70).toFixed(1)}" stroke="#ffc61a" stroke-width="5" stroke-linecap="round"/>`}).join('')}</g>`;
+    mid+=`<g class="${anim==='hatch'?'baby':''}"><g class="${anim==='hi'?'jump':''}"><g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s})">${fig(D,'mov')}</g></g></g>`;
+    mid+=`<g clip-path="url(#ovo-cb)">${shell}</g>`;
+    if(anim==='hatch')mid+=`<g class="fly" clip-path="url(#ovo-ct)">${shell}</g>`;
+  }else{
+    const L=ostage*30,cr=`<g clip-path="url(#ovo-in)"><path d="M${ZZ.map(p=>p.join(' ')).join('L')}" pathLength="100" stroke="#3b2a14" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-dasharray="0 ${50-L/2} ${L} 200"/>${ostage>=2?'<path d="M84 110l-6-13M120 106l9-11" stroke="#3b2a14" stroke-width="1.6" fill="none" stroke-linecap="round"/>':''}${ostage>=3?'<path d="M66 112l-9 9M136 110l7 11M100 112l2 12" stroke="#3b2a14" stroke-width="1.6" fill="none" stroke-linecap="round"/>':''}</g>`;
+    mid=`<g class="ovo-all${anim==='wob'?' wob':''}">${shell}${cr}</g>`;
+  }
+  $('ovosvg').innerHTML=defs+nestB+mid+nestF;
+}
+function renderNinhos(){
+  $('ocount').textContent=DINOS.filter(D=>hatched[D.id]).length+' de '+DINOS.length;
+  $('ninhos').innerHTML=DINOS.map((D,i)=>`<button class="ninho" data-i="${i}" aria-current="${i===cur}" aria-label="${D.name}${hatched[D.id]?', filhote encontrado':', ovo ainda fechado'}">${hatched[D.id]
+   ?`<svg viewBox="0 0 240 150" aria-hidden="true">${fig(D)}</svg>`
+   :`<svg viewBox="0 30 200 156" aria-hidden="true"><path d="${EGG}" fill="${shade(D.l,.4)}" stroke="rgba(40,25,10,.45)" stroke-width="4"/><circle cx="84" cy="90" r="12" fill="${D.a}" opacity=".6"/><circle cx="118" cy="140" r="15" fill="${D.a}" opacity=".6"/><circle cx="120" cy="66" r="8" fill="${D.a}" opacity=".6"/></svg>`}</button>`).join('');
+}
+function ovoNew(){
+  const D=DINOS[cur];ostage=0;ohatched=false;$('odone').hidden=true;
+  $('mom').innerHTML=view(D,'retrato').h;$('mom').setAttribute('aria-label','Mamãe '+D.name);
+  $('momcap').textContent='Mamãe '+D.name;
+  $('otxt').textContent='A mamãe '+D.name+' botou um ovo! Toque no ovo várias vezes para quebrar a casca e descobrir quem está lá dentro.';
+  $('ovobtn').setAttribute('aria-label','Quebrar o ovo');
+  ovoDraw('');renderNinhos();
+}
+$('ovobtn').addEventListener('click',()=>{
+  const D=DINOS[cur];
+  if(ohatched){ovoDraw('hi');fala('Oi, mamãe!');return}
+  ostage++;
+  if(ostage<4){ovoDraw('wob');$('ovobtn').setAttribute('aria-label','Quebrar o ovo: '+ostage+' de 4 batidinhas');return}
+  ohatched=true;hatched[D.id]=1;try{localStorage.setItem('dino-ovos',JSON.stringify(hatched))}catch(e){}
+  ovoDraw('hatch');const tok=cur;setTimeout(()=>{if(cur===tok&&ohatched&&!$('ovosvg').querySelector('.jump'))ovoDraw('')},1100);
+  $('ovobtn').setAttribute('aria-label','Filhote de '+D.name+'. Toque para ele dizer oi');
+  $('odtxt').textContent='Nasceu um filhote de '+D.name+'!';$('odone').hidden=false;
+  renderNinhos();festa();fala('Nasceu um filhote de '+D.name+'!');
+});
+$('oagain').addEventListener('click',ovoNew);
+$('ninhos').addEventListener('click',e=>{const b=e.target.closest('.ninho');if(b)show(+b.dataset.i)});
+$('goPint').addEventListener('click',()=>$('pint').scrollIntoView({behavior:'smooth',block:'start'}));
+$('goOvo').addEventListener('click',()=>$('ovo').scrollIntoView({behavior:'smooth',block:'start'}));
+
 try{speechSynthesis.getVoices()}catch(e){}
 show(0);
 }
